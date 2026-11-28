@@ -9,9 +9,10 @@ Sweeps across about 1800 repositories and about 320 organisations: which default
 branches are red, which runners stopped or run and fail, which modules are ahead of
 their tag, which foreign judges the CI never installs, and which tests exist without
 ever running. [Repository →](https://github.com/go-fleettools/fleettools) Latest tag:
-**v0.156.0** (`b889445`, read on 2026-11-22 with
-`git ls-remote --tags … refs/tags/v0.156.0`, which is also how `tagcells` resolves it —
-the commit is read from the tag, never carried over from the previous one). The prose below was
+**v0.157.0** (`f8e6798`, read on 2026-11-22 at 22:40 CET with
+`git ls-remote --tags --sort=-v:refname … 'refs/tags/v*'`, which is also how `tagcells`
+resolves it — the commit is read from the tag, never carried over from the previous
+one). The prose below was
 written from the repository at **v0.67.0**, plus the two v0.82.x sections and the
 `modtidy` section at the end written from the change itself — the command inventory under `cmd/`,
 the README's own sections, and each new command's doc comment — and the two are kept
@@ -28,28 +29,86 @@ tools, at a tag (`go install github.com/go-fleettools/fleettools/cmd/vulngate@v0
 
 ## The commands {#commands}
 
-**102 directories under `cmd/`**, each with a `main.go` (counted 2026-11-20 with
-`git ls-tree -d cmd/` on `a57b2c0`, which is the released head of v0.141.0; it
-was 101 on 2026-11-19 at `85ef23c`, the merge commit of
+**113 directories under `cmd/`**, each with a `main.go` (counted 2026-11-22 at 22:39
+CET on `c089282`, the head of `main`, by `binnames --no-path .` in a worktree of that
+commit: **115 main packages, 2 of them not under `cmd/`**
+(`internal/binnames/refgen`, `internal/paritysample`), so 113. ⛔ The first run of
+that count measured a *branch* that had forked before two of the commands landed and
+answered 112 — the tree a count is taken from is part of the count. It was 102 on
+2026-11-20 at `a57b2c0`, the released head of v0.141.0; 101 on 2026-11-19 at
+`85ef23c`, the merge commit of
 [#367](https://github.com/go-fleettools/fleettools/pull/367), 94 on
 2026-11-16 at `62dadb3` for v0.128.0, 88 on 2026-11-15 at `a67ac44`, 86 earlier that day on
 `4235455`, 79 on 2026-11-10 at `69b51b87` for v0.104.0, 72 on 2026-11-09 at
 `5d0fae1` for v0.94.0, 65 on 2026-11-07 at `06dfd81`, and 64 at v0.81.2):
 
 ```text
-abbench acdefault aptneed binnames blobpurge branchscan brandcheck brief buildscan
-buildtag bzcomment clonescan copycheck covblocks cronscan diffrefs docmd docscan
-docscheck docsversions docsym editurl failset flagcensus flakescan fleetverbs ghissue
-ghpr ghrel ghrepo ghrun glmerge gofloor gopin
-gorequires gotest gvlscan hostload i18ncheck judgescan landingkitdist landingmigrate
-landingorgs landingrollout landingrollsum langcheck
-linkcheck linkjobscan mantracheck mdpdf mkdocs2hextra modelgate modrename modtidy needread
-openfixed pagesbuild pagesbuildadd pagesbuildcampaign pagescheck pagespublish
-pagesretire pagetext paritycheck pinscan pngeq priorart privscan prmerge prrefresh
-prscan pullresidue qemufix quietscan ratewait recur redscan relverify replystamp runson secondorigin secretscan
-sitelinks sitemigrate staleref symfind tagcells tagscan testscan testtime testwhy tinydur
-treecmp truncspill unarc viaonly vmkey vscan vulngate vulnscan waitload wasmsize wfaudit
+abbench acdefault actionpin aptneed archrun binnames blobpurge branchscan brandcheck
+brief buildscan buildtag bzcomment clonescan copycheck covblocks cronscan ctxgate
+dashfix diffrefs docmd docscan docscheck docsversions docsym editurl envcheck failset
+flagcensus flakescan fleetverbs ghadvisory ghissue ghpr ghrel ghrepo ghrun glmerge
+gofloor gopin gorequires gotest gvlscan handlayout hostload i18ncheck judgescan
+landingkitdist landingmigrate landingorgs landingrollout landingrollsum langcheck
+linkcheck linkjobscan mantracheck mdpdf mkdocs2hextra modelgate modrename modtidy
+needread openfixed orgfile osvm pagesbuild pagesbuildadd pagesbuildcampaign pagescheck
+pagespublish pagesretire pagetext paritycheck pinscan pngeq priorart privscan prmerge
+prrefresh prscan pullresidue qemufix quietscan ratewait recur redscan relverify
+renovatedup replystamp runson secondorigin secretscan sitelinks sitemigrate staleref
+symfind tagcells tagscan testscan testtime testwhy tinydur treecmp truncspill unarc
+viaonly vmkey vscan vulngate vulnscan waitload wasmsize wfaudit
 ```
+
+⛔ **This list is no longer transcribed, and the page is no longer the only witness
+to its own count.** Both are now checked by a program, `listcheck`, added for this:
+
+```bash
+listcheck --tree cmd --marker abbench --at origin/main --count 113 \
+    content/en/repos/fleettools.md
+```
+
+It finds the block by a name the block *contains* — `--marker abbench`, never "the
+second `text` block", which is a position that moves when someone adds an example
+above it — compares its tokens with the immediate subdirectories of `cmd/`, and
+checks the prose's number against the tree *separately*, because the count and the
+list are two claims and either can rot alone. ⛔ A marker that matches no block, or
+two, exits **2**: an unread list must never read as an agreeing one. On a difference
+it prints the tree's own names, wrapped, so the repair is a paste.
+
+Its first run on this page found that the block held **103** names while the prose
+above it said **102** — the two claims had already drifted apart from each other,
+not only from the tree.
+
+### A count is a claim about a tree, so `--at` names the tree {#listcheck-at}
+
+⛔ Its second run was wrong in the *other* direction, and for a reason nothing in
+the output could have shown: taken in whichever clone was at hand, whose branch had
+forked before two of the commands landed, it answered **112**. Every word of that
+run was true except which tree it had read — and nothing in it said which tree that
+was. So `--at REF` refuses **before counting anything** unless the checkout's `HEAD`
+resolves to the same commit as `REF`, and names both commits in the refusal:
+
+```text
+--at origin/main resolves to <the ref's commit> but the tree is at <HEAD>: a count
+taken from the wrong tree is a wrong count, and this one would have been read as a
+fact about origin/main
+```
+
+The order is the whole point: a refusal printed *after* a count is read as a
+footnote to it, and a count already on the screen is the thing people paste. It
+exits **2**, the status for *unread*, never **1**, the status for *disagreeing* —
+and when the check passes it prints the provenance beside the verdict (`the
+checkout is at origin/main == 740afd77`), because a count whose tree is nowhere
+written down is the very claim this gate exists to refuse.
+
+⛔ The test that holds the gate carries its own **control**: a repository is built
+where `origin/main` holds three commands and the checkout two, the call with `--at`
+must exit 2 naming both commits, *and* the same call **without** `--at` must still
+exit 1 on that same tree. Without that second arm a later change could make the
+gate pass by making the comparison vacuous, and the test would have agreed.
+
+Its first run under the gate caught this page again within the hour: **114** names
+in the tree against the 113 listed here — `declines`, added that evening, never
+written down.
 
 The one added since the 101 is `modelgate`
 ([#368](https://github.com/go-fleettools/fleettools/pull/368), 2026-11-20, by
@@ -195,7 +254,7 @@ checkouts: **75 of the 97 sites that render the link do not resolve** — 64 nam
 repository that does not exist (`github.com/<org>/edit/…`), 7 name the
 organisation's *code* repository rather than its docs one, and 4 double the
 language (`…/content/en/en/page.md`). `recur` refuses to publish while a lesson
-that recorded a recurrence has no gate.
+that recorded a recurrence has no gate, and [names the entry it replaces](#recur-replaces).
 
 The seven added since the 79 are `aptneed`, `failset`, `modtidy`, `paritycheck`,
 `replystamp`, `testwhy` and `tinydur`. Four of them are gates against a *rule
@@ -662,3 +721,147 @@ have installed.
 "holds no `.go` file" has not read the file that is wrong. The repository's own
 corpus caught that during the change — a `go.mod` holding garbage has no Go source
 beside it either.
+
+## `declines`: the lines where a tool said it did NOT do something {#declines}
+
+`declines <file>...` reads an output file a tool wrote and prints the lines in which
+that tool **declined** to do something — `no record`, `skipped`, `not counted`,
+`NOT read`, `allowing`, `could not read`. `declines --hook` answers a `PostToolUse`
+payload instead: it reads the redirect targets out of the Bash command
+(`>`, `>>`, `1>`, `2>`, `&>`, `>|`, glued or separate, quoted or not; never `2>&1`,
+`>&2` or `<`), scans each one, and surfaces the declining lines as
+`additionalContext`.
+
+It exists for one measured mistake. `buildscan --vet` exited **0**, its last line said
+*go vet passed under all 8*, and **line 2** of the same output said `no record: the
+working tree has uncommitted changes, so this pass describes bytes HEAD does not hold`.
+The log had been redirected to a file and read with `tail -6` — the summary — so the
+refusal was never seen, and `buildscan`'s own code carries a comment saying that
+message exists *so a missing record is never a silence*. A refusal is printed **where
+the decision is taken**, near the top, beside the thing that did not happen; a summary
+is printed at the bottom and is about what the run **found**; an exit status is about
+neither. A tail can hold the one and never the other.
+
+The rule the hook fires on is narrow on purpose: **the command exited without an error
+and its own output says it declined.** A command that visibly failed is already being
+read, and a hook that fires on every run is a hook nobody reads. The vocabulary is
+tight for the same reason and does not match `error`, `failed` or `warning`. Its first
+version matched the stem `declin`, which matched the tool's own name in every
+`go test ./cmd/declines` line — the test that holds this now carries ten lines of
+ordinary green output that must stay quiet.
+
+Everything it could not read is **said**, and none of it counts as clean: an empty
+target (`EMPTY — nothing was read, which is not the same as a clean run`), a name
+holding `$VAR`, `~` or a glob it does not expand, a file that would not open, a payload
+it could not parse, a line past the bound. A target the command never created is
+skipped, because the harness already showed that failure. Exit status **0** nothing
+declined, **1** declines found, **2** the question could not be put — and 2 covers
+*no file was named* as well, because an empty command line read nothing either.
+
+### Why a hook may never answer with a status {#declines-status}
+
+Under `--hook` the status is **always 0**, and it is decided from the raw arguments
+**before** cobra parses anything, accepting every spelling `strconv.ParseBool` does.
+A `PostToolUse` hook cannot undo the command it is reading, and cobra never reaches
+`RunE` when a flag is malformed — so without that early decision one typo in
+`settings.json` would report a failing hook after *every* Bash call. ⛔ Hook mode also
+never calls the staleness warning: that is a `gh api` call, and this hook runs after
+every Bash call in about twenty-five sessions on one machine, out of one shared REST
+budget.
+
+The bounds are 64 MiB per file, 1 MiB per line, 8 MiB per payload, 16 redirect targets,
+64 KiB of command text and 40 lines of context. The file bound applies to the bytes
+**actually read**, not to a `Stat` taken before them: a log being appended to grows in
+between.
+
+### The line that a seam leaves untested {#declines-main}
+
+Nineteen of nineteen mutations are caught, and getting there is the part worth
+writing down. Three branches turned out to be **second code paths** rather than
+guards — a bare-flag fast path above a `ParseBool("")` that fails anyway, a
+`len(raw) == 0` above an `Unmarshal` that fails anyway, an empty-list fast path above a
+report that returns nothing for nothing. No input distinguishes such a line from its
+absence, so a sweep reports it as surviving, and the honest answer is not *the test is
+missing* but *the line is not a decision*: each one was deleted and its sentence kept as
+a comment.
+
+⛔ The last survivor was **`main()`'s own line**, `if dispatch(…) { return }`. A seam
+named `dispatch` makes every rule testable and leaves the line that *calls* it held by
+nothing, while all the rules it implements stay green. Delete it and the program falls
+through to the ordinary cobra runner, which exits non-zero on a malformed flag — the one
+case the early decision above exists to prevent. It is now held by a `TestMain` that
+re-execs the test binary **as the program** (the pattern in `cmd/abbench`, selected by an
+environment variable) and asserts status 0 plus the cause on stderr. The same shape in
+`cmd/replystamp` carries the identical untested line.
+
+## `recur`: an accounted lesson names the entry it replaces {#recur-replaces}
+
+The ledger `recur` reads and writes keeps **one entry per lesson**, and about twenty-five
+sessions share it, so `--accept` was a lost update. An earlier change made the
+replacement *visible* — it prints the displaced entry, with its decision, fingerprint,
+instant and reason, before writing — but the session being overwritten is not watching,
+and its reasoning then exists in one transcript and nowhere else. Measured twice on
+2026-11-17: three sessions accounted one lesson within thirty seconds and two decisions
+had to be merged back by hand; and one published `--downgrade` reason survived only
+because the two parties happened to be talking. A third time on 2026-11-22, inside the
+command itself: a session accounting a recurrence invented a gate and overwrote a
+`pending` entry written five days earlier that already named the right tool, and read
+that it had done so **in the receipt**.
+
+So `--replaces <id>` is **required** whenever the lesson already has an entry, and an id
+that is not the one on the line is refused with nothing written:
+
+```text
+recur: --replaces was not given, so this would overwrite the entry above without having read it.
+The ledger keeps ONE entry per lesson and about twenty-five sessions share it.
+Read that decision, fold anything worth keeping into yours, and run it again with the id:
+  --replaces 2a7c4414d0d9
+```
+
+⛔ The id is **not** `state@<fingerprint>`, which is the obvious candidate and the wrong
+one: that fingerprint is the **memory's**, so every session deciding about the same
+memory computes the same one — *precisely the thirty-second case* — and a
+compare-and-swap on it would have allowed all three writes. The id hashes the state, the
+memory fingerprint, the instant **and the decision text**, which is the part that differs
+between two sessions, and it is computed from the line rather than stored, so a ledger
+written by any version answers it.
+
+⚠ The constraint that decides the shape is that this must not make the honest case harder
+than the dishonest one — the honest case being *improving a memory after accounting it*,
+which moves the fingerprint and correctly re-fires the gate. So the refusal is not work:
+the report prints each entry's id beside its decision, `--json` carries it as
+`ledger.entry`, and the refusal hands back the same command with `--replaces` filled in.
+One paste, and the operator has **read** what they are displacing, which is the only
+thing that was missing.
+
+### A guard a mutation sweep could not see {#recur-blindspot}
+
+The first shape of that guard was
+`if id := entryID(prev); o.replaces != id { … } else if o.downgrade != "" { … }`, and the
+sweep reported **61 refusals of the package, none of them this one**. Written as a plain
+`if` over `entryID(prev)`, with the two nothing-to-replace guards as plain `if`s inside an
+`else` block, the package goes from **61 refusals to 65** — which also made a pre-existing
+`--downgrade`-with-nothing-to-replace guard visible for the first time, and all four of
+the new ones are caught.
+
+⛔ **The reason, measured afterwards against a purpose-built control** rather than guessed
+from the symptom: `mutsweep`'s refusal finder skips an `if` statement that **has an `else`
+branch** — its own condition and any chained `else if` alike. Five shapes in one file,
+`mutsweep -tally` at `mutate` v0.13.0:
+
+| shape | enumerated |
+|---|---|
+| `if x > 0 { … }` | yes |
+| `if v, ok := m[k]; ok { … }` (init statement) | **yes** |
+| `if x > 10 { … } else if x > 5 { … }` | no — **neither** condition |
+| `if x > 3 { … } else { … }` | no |
+| the same two branches written **without** `else` | yes |
+
+The last two are the control: identical condition, identical branches, differing only by
+the `else`, and only one of them is swept. ⚠ So the first account of this — *"it reports
+neither an init-statement `if` nor an `else if`"* — was a mechanism invented to fit the
+symptom and is **false on the init statement**; what the original guard had in common with
+the other missed shapes was the `else`. The tool already carries the mutation this case
+needs (`false && (C)`, which it uses where deletion would not compile), so a sweep that
+reports **clean** over every `if`/`else` in a package is a gap with its own repair already
+in the box.
