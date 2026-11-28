@@ -9,10 +9,9 @@ Sweeps across about 1800 repositories and about 320 organisations: which default
 branches are red, which runners stopped or run and fail, which modules are ahead of
 their tag, which foreign judges the CI never installs, and which tests exist without
 ever running. [Repository →](https://github.com/go-fleettools/fleettools) Latest tag:
-**v0.157.0** (`f8e6798`, read on 2026-11-22 at 22:40 CET with
-`git ls-remote --tags --sort=-v:refname … 'refs/tags/v*'`, which is also how `tagcells`
-resolves it — the commit is read from the tag, never carried over from the previous
-one). The prose below was
+**v0.161.0** (`740afd7`, read on 2026-11-22 with
+`git ls-remote --tags … refs/tags/v0.161.0`, which is also how `tagcells` resolves it —
+the commit is read from the tag, never carried over from the previous one). The prose below was
 written from the repository at **v0.67.0**, plus the two v0.82.x sections and the
 `modtidy` section at the end written from the change itself — the command inventory under `cmd/`,
 the README's own sections, and each new command's doc comment — and the two are kept
@@ -45,21 +44,34 @@ answered 112 — the tree a count is taken from is part of the count. It was 102
 ```text
 abbench acdefault actionpin aptneed archrun binnames blobpurge branchscan brandcheck
 brief buildscan buildtag bzcomment clonescan copycheck covblocks cronscan ctxgate
-dashfix diffrefs docmd docscan docscheck docsversions docsym editurl envcheck failset
-flagcensus flakescan fleetverbs ghadvisory ghissue ghpr ghrel ghrepo ghrun glmerge
-gofloor gopin gorequires gotest gvlscan handlayout hostload i18ncheck judgescan
+dashfix declines diffrefs docmd docscan docscheck docsversions docsym editurl envcheck
+failset flagcensus flakescan fleetverbs ghadvisory ghissue ghpr ghrel ghrepo ghrun
+glmerge gofloor gopin gorequires gotest gvlscan handlayout hostload i18ncheck judgescan
 landingkitdist landingmigrate landingorgs landingrollout landingrollsum langcheck
-linkcheck linkjobscan mantracheck mdpdf mkdocs2hextra modelgate modrename modtidy
-needread openfixed orgfile osvm pagesbuild pagesbuildadd pagesbuildcampaign pagescheck
-pagespublish pagesretire pagetext paritycheck pinscan pngeq priorart privscan prmerge
-prrefresh prscan pullresidue qemufix quietscan ratewait recur redscan relverify
-renovatedup replystamp runson secondorigin secretscan sitelinks sitemigrate staleref
-symfind tagcells tagscan testscan testtime testwhy tinydur treecmp truncspill unarc
-viaonly vmkey vscan vulngate vulnscan waitload wasmsize wfaudit
+linkcheck linkjobscan mantracheck mdpdf mkdocs2hextra modelgate modrename modtidy needread
+openfixed orgedit orgfile osvm pagesbuild pagesbuildadd pagesbuildcampaign pagescheck pagespublish
+pagesretire pagetext paritycheck pinscan pngeq priorart privscan prmerge prrefresh
+prscan pullresidue qemufix quietscan ratewait recur redscan relverify renovatedup
+replystamp runson secondorigin secretscan sitelinks sitemigrate staleref statecheck symfind tagcells
+tagscan testscan testtime testwhy tinydur treecmp truncspill unarc viaonly vmkey vscan
+vulngate vulnscan waitload wasmsize wfaudit
 ```
 
-⛔ **This list is no longer transcribed, and the page is no longer the only witness
-to its own count.** Both are now checked by a program, `listcheck`, added for this:
+⚠ The list above was re-read on 2026-11-22 from
+`git ls-tree -d --name-only v0.161.0 cmd/`, name by name. The **count** in the
+first sentence was NOT re-taken with it, and no program compared either of them
+with the tree that day. ⛔ When one finally did, at `740afd77`, the tree held
+**114** names and this page said 113.
+Eleven names were missing from the previous list and are added here: `actionpin`,
+`archrun`, `ctxgate`, `dashfix`, `declines`, `envcheck`, `ghadvisory`, `handlayout`,
+`orgfile`, `osvm` and `renovatedup`. Apart from `renovatedup`, `orgfile` and
+`orgedit` (added to the list since), which are described below, they are named and
+not described.
+
+⛔ **That paragraph is the reason for what follows.** A list re-read name by name,
+beside a count nobody re-took, is this page being the only witness to its own
+measurement — so neither is transcribed by hand any more: both are checked by a
+program, `listcheck`, added for this:
 
 ```bash
 listcheck --tree cmd --marker abbench --at origin/main --count 113 \
@@ -116,6 +128,12 @@ another session; *"refuse a sub-agent launched with the wrong model"*), named by
 `git log --diff-filter=A 85ef23c..v0.141.0 -- 'cmd/*/main.go'` — 101 + 1 = 102 —
 and, like the six below it, named and not described: its code was not read for
 this page.
+
+Since v0.179.0 `modelgate` also refuses an implementation brief that lacks a
+`bibliography:` line (what was read: specification, RFC, reference source) or a
+`prior-art:` line (what `priorart` found, across the fleet's organisations with
+`priorart -all-orgs`). Either line may be `none — <reason>`; the waiver is ledgered,
+not silent.
 
 The seven added since the 94 are named the same way, by
 `git log --diff-filter=A 62dadb3..85ef23c -- 'cmd/*/main.go'`, and the
@@ -244,6 +262,57 @@ repository (exit 1 on a plaintext input of a daemon). A flow into `os.Open` or a
 `*From` reader is not followed, and a `main` that only calls a library server is
 found through its unit file or not at all.
 
+`renovatedup` (v0.159.0; its GraphQL budget guard in v0.161.0) finds the
+repositories that apply their organisation's Renovate preset **twice**. When
+`<org>/.github/config.js` sets `inheritConfig`, Renovate merges the inherited file
+into every repository and then also reads the repository's own config, so a
+`renovate.json` whose `extends` names that same file registers every custom manager
+twice (measured on go-crdt, go-crdt/.github#45: the dashboards went from `regex (4)`
+to `(2)` once the stubs were removed). `renovatedup [--orgs ORG,...]` reads each
+organisation in **one GraphQL query per 100 repositories**, with the `.github`
+`config.js` and every candidate config file in Renovate's search order, and reports
+`STUB` (the file holds only that `extends`: remove the file), `MIXED` (other rules
+too: remove only the entry) or `UNREAD` (a JSON5, truncated or unparsable file, or
+a failed organisation query). Exit 0 is clean, 1 a duplicate, 2 something unread,
+and 2 outranks 1. Measured with v0.161.0 on 2026-11-22: go-crdt 1 STUB
+(`go-crdt/brand`, a recorded exception), go-composites 34 STUB out of 34
+repositories. Since v0.161.0 the shared budget guard charges a GraphQL call to the
+GraphQL budget, so the sweep still runs when the REST budget is spent.
+
+`orgfile` (v0.156.0,
+[#401](https://github.com/go-fleettools/fleettools/pull/401)) reads **one file from
+each organisation's `.github` repository**, or from the first of `--repos` that
+has it, and says whether it contains each `--contains` string. GitHub code search
+does not index these files, so each is read through the REST contents endpoint,
+about one call per organisation. One verdict per organisation: `match` (every
+string present), `nomatch` (the line says which is absent), `nofile` (404 on every
+repository) or `unread` (any other status, **never read as `nofile`**). ⛔ It stops
+cleanly when REST remaining falls below `--reserve` (default 1000) and says every
+count is then a **floor**; a run that read nothing never prints a clean result.
+`--orgs` narrows, `--workers` sets concurrency, `--list` prints every
+organisation. Exit 0 every organisation read, 1 some unread or stopped at the
+reserve, 2 usage error or could not start.
+
+`orgedit` (v0.162.0, [#422](https://github.com/go-fleettools/fleettools/pull/422);
+resume fix in v0.163.0, [#424](https://github.com/go-fleettools/fleettools/pull/424))
+rolls **one literal replacement in one file** out to every organisation, as **one
+pull request per organisation**, merged only when CI is green. Its first use is
+[#305](https://github.com/go-fleettools/fleettools/issues/305): replacing
+`--package renovate@latest` with `--package renovate@44` in each organisation's
+`.github/workflows/ci.yml`. Per organisation the file is read once and judged
+`nofile`, `unchanged`, `skip` (it contains a `--skip-if` string) or `target`; any
+other answer is `unread`, counted and never read as `nofile`. A target is handled
+one at a time: the REST `--reserve` must hold and the trailing hour must have
+fewer than `--max` merged pull requests (default 20), or the run **stops**; a
+repository another session holds is skipped and listed; a leftover branch or an
+open pull request from an earlier run is **resumed, never doubled**; the pull
+request is opened, waited on with `prwait`, and merged with `ghmerge` only when
+the checks, read again against the pushed commit, are green. A red or
+inconclusive CI, a refused command, the reserve and the cap each stop the run, and
+nothing is retried another way. `--dry-run` reads only and prints each verdict
+with the diff size. Exit 0 every organisation read and every target merged or
+skipped, 1 a refusal, a red CI or an unread file, 2 usage error or a limit reached.
+
 The two added since the 86, both on 2026-11-15, are `editurl` and `recur`.
 `editurl` asks whether a Hextra site's *"Edit this page on GitHub"* link reaches
 the page's own source, and reads the **repository** rather than the URL: GitHub's
@@ -255,6 +324,22 @@ repository that does not exist (`github.com/<org>/edit/…`), 7 name the
 organisation's *code* repository rather than its docs one, and 4 double the
 language (`…/content/en/en/page.md`). `recur` refuses to publish while a lesson
 that recorded a recurrence has no gate, and [names the entry it replaces](#recur-replaces).
+
+`statecheck` (v0.177.0) is a Claude Code `Stop` hook for a reply that states the
+*current* state of an external system (a quota exhausted, an App installed, a
+runner blocked) or asks the user to change one, when no tool call of the turn
+read it: a note or a summary is history with no read time. Each refusal names
+the sentence and the read that would answer it; `statecheck sweep` replays the
+detector over old transcripts, which is how its false positives are counted
+(30 refusals over 21 052 replies, about a quarter of them false, measured
+2026-11-26) rather than believed. `statecheck --agent-hook` is the same rule as
+a `PreToolUse` hook on the `Agent` tool: it refuses a subagent brief that states
+a host's load or capacity as a fact, or asks for work sized to it, when no
+command of the turn probed that host (the incident was a brief that sized a
+build job from a remembered core count). `statecheck sweep --agents` replays it
+over old transcripts: 4 refusals over 4 145 briefs (0.1 %), measured
+2026-11-26. It has no entry in the count above, which was taken before it
+existed.
 
 The seven added since the 79 are `aptneed`, `failset`, `modtidy`, `paritycheck`,
 `replystamp`, `testwhy` and `tinydur`. Four of them are gates against a *rule
@@ -339,6 +424,17 @@ Grouped by the question they answer:
   refusal, which arrives as HTTP 200 with an `errors` array: read past that and a
   refused query becomes an empty branch list, which is a clean gate on a surface never
   read.
+
+  **`-all-orgs`** widens the question from one repository to the account. On
+  2026-11-26 a search of one repository could not see `cloud-boot/windows-image`,
+  `cloud-boot/iso` or `go-diskimages`, which already covered the subject. One call now
+  searches the tracker (open and closed) of every organisation the account belongs to
+  and reports per organisation: those with entries one by one, the clean ones in a
+  single line. The list is GitHub's `/user/orgs`, the one `-deps` already reads, rather
+  than a committed file, which would drift from the real fleet. Searches are spaced for
+  the search limit of 30 a minute. An organisation whose search failed is `NOT READ`,
+  and an unreadable or empty list is one surface not read: status 2, never "no
+  organisation has it". It combines with `-repo`.
 
   The search is **split at six terms**, because GitHub allows five `AND`/`OR`/`NOT`
   operators and seven OR-ed clauses answered HTTP 422 outright — so the subjects that
