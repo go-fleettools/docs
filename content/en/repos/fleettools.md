@@ -227,7 +227,8 @@ nothing there. Fleet-wide, 940 repositories apply their organisation's preset tw
 (882 in the 2026-11-23 sweep).
 
 `renovatededup` (v0.197.0,
-[#501](https://github.com/go-fleettools/fleettools/pull/501)) cleans what
+[#501](https://github.com/go-fleettools/fleettools/pull/501); **use v0.198.0**, which
+adds the no-workflow skip) cleans what
 `renovatedup` finds: **one pull request per repository** on branch
 `renovate-dedup-preset`, through the REST API with the token file, never writing to
 the default branch. The file is **never deleted** (`requireConfig` is `"required"`,
@@ -235,14 +236,15 @@ so a repository with no config file would stop being updated): a STUB keeps its
 `$schema` or becomes `{}`, and in a MIXED file every other key, value, order and byte
 of formatting is kept. Skipped and reported: JSON5, archived repositories, forks, an
 open pull request, a repository with no workflow file (no CI could gate the merge;
-[#507](https://github.com/go-fleettools/fleettools/pull/507)), a file where another
+[#507](https://github.com/go-fleettools/fleettools/pull/507), shipped in v0.198.0), a file where another
 preset comes before the duplicate (Renovate applies `extends` in order and the later
 entry wins, so removing it would change precedence), and a default branch or file that
 moved since the scan. `--orgs` and `--max N` are **required with no default**: there
 is no all-organisations run and no unbounded one. `--dry-run` prints each planned
 diff. Exit 0 all done, 1 work left, 2 something unread or refused, and 2 outranks 1.
 First real batch, 2026-11-29 on go-composites: `boolean#50` and `string#31` merged;
-`is#3` was closed because that repository has no workflow, which led to #507.
+`is#3` was closed because that repository has no workflow, which led to #507. A second batch with v0.198.0 on go-composites (2026-11-29)
+opened 10 pull requests and skipped `is` with "no workflow".
 
 `orgfile` (v0.156.0,
 [#401](https://github.com/go-fleettools/fleettools/pull/401)) reads **one file from
