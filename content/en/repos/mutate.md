@@ -165,6 +165,28 @@ is not announced would be the gate-that-does-nothing again. The waiver is
 `MUTSWEEP_SKIP=1 gitpush …`, printed together with the files that went out unswept,
 because a waiver is made in public or not at all.
 
+### Every survivor is triaged: what does the guard cost? {#triage}
+
+A survivor is a guard no test holds, and the usual way to quiet the gate is to delete
+the guard and call it *equivalent*. Since v0.20.0 `mutsweep` measures instead. For each
+survivor it builds the package's test binary twice, original and mutant, with an injected
+`TestMain` that reads [`runtime.MemStats`](https://pkg.go.dev/runtime#MemStats)
+(`Mallocs`, `TotalAlloc`). It runs every test alone three times and compares the
+minimums. The report, the record and the `-hook` refusal then print one of two lines:
+
+| the line | what it means |
+| --- | --- |
+| `NOT equivalent: allocs differ in TestX (allocs 89 → 90 [+1], bytes …)` | the guard saves work: assert it with [`testing.AllocsPerRun`](https://pkg.go.dev/testing#AllocsPerRun) |
+| `no difference measured by per-test heap allocations (…)` | **only** that: the guard may still change a system call, the time, or state no test reads back — assert one of those |
+
+A mutant is never called *equivalent*, and the second line is not a licence to delete.
+The `-hook` refusal says so: **removing the guarded code to quiet the gate is refused
+practice.** No waiver or skip variable is added for it. A package with its own `TestMain`
+reports `triage not run` and why.
+
+⚠ **What it does not measure**: system calls are not counted, and the time is not
+compared; a guard that only avoids a syscall reads *no difference measured*.
+
 ### Nothing is written by truncation {#atomic}
 
 ⛔ **A restore on a signal is not enough, and it took a lost file to see it.** Measured
