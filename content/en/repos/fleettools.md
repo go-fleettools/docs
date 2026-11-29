@@ -46,8 +46,8 @@ landingkitdist landingmigrate landingorgs landingrollout landingrollsum langchec
 linkcheck linkjobscan mantracheck mdpdf mkdocs2hextra modelgate modrename modtidy needread
 openfixed orgedit orgfile osvm pagesbuild pagesbuildadd pagesbuildcampaign pagescheck pagespublish
 pagesretire pagetext paritycheck pinscan pngeq priorart privscan prmerge prrefresh
-prscan pullresidue qemufix quietscan ratewait recur redscan relverify renovatedup
-replystamp runson secondorigin secretscan sitelinks sitemigrate staleref statecheck symfind tagcells
+prscan pullresidue qemufix quietscan ratewait recur redscan relverify renovatededup
+renovatedup replystamp runson secondorigin secretscan sitelinks sitemigrate staleref statecheck symfind tagcells
 tagscan testscan testtime testwhy tinydur treecmp truncspill unarc viaonly vmkey vscan
 vulngate vulnscan waitload wasmsize wfaudit
 ```
@@ -59,7 +59,7 @@ the 102 stays dated 2026-11-20 rather than being replaced by a number counted by
 Eleven names were missing from the previous list and are added here: `actionpin`,
 `archrun`, `ctxgate`, `dashfix`, `declines`, `envcheck`, `ghadvisory`, `handlayout`,
 `orgfile`, `osvm` and `renovatedup`. Apart from `renovatedup`, `orgfile` and
-`orgedit` (added to the list since), which are described below, they are named and
+`orgedit` and `renovatededup` (added to the list since), which are described below, they are named and
 not described.
 
 The one added since the 101 is `modelgate`
@@ -211,13 +211,38 @@ twice (measured on go-crdt, go-crdt/.github#45: the dashboards went from `regex 
 to `(2)` once the stubs were removed). `renovatedup [--orgs ORG,...]` reads each
 organisation in **one GraphQL query per 100 repositories**, with the `.github`
 `config.js` and every candidate config file in Renovate's search order, and reports
-`STUB` (the file holds only that `extends`: remove the file), `MIXED` (other rules
-too: remove only the entry) or `UNREAD` (a JSON5, truncated or unparsable file, or
+`STUB` (the file holds only that `extends`), `MIXED` (other rules too); either
+way the fix removes the entry and keeps the file, because Renovate's `requireConfig`
+defaults to `"required"` (`renovatededup` does it) or `UNREAD` (a JSON5, truncated or unparsable file, or
 a failed organisation query). Exit 0 is clean, 1 a duplicate, 2 something unread,
 and 2 outranks 1. Measured with v0.161.0 on 2026-11-22: go-crdt 1 STUB
 (`go-crdt/brand`, a recorded exception), go-composites 34 STUB out of 34
 repositories. Since v0.161.0 the shared budget guard charges a GraphQL call to the
-GraphQL budget, so the sweep still runs when the REST budget is spent.
+GraphQL budget, so the sweep still runs when the REST budget is spent. On HTTP
+502/504 the same cursor is asked again with half as many repositories, down to one
+(openweft answered 502 at 100 and was read at 50: 58 STUB of 75). A repository with
+no workflow file keeps its finding but is labelled `(no workflow)` and counted
+apart, because the custom managers match workflow files and the duplicate costs
+nothing there. Fleet-wide, 940 repositories apply their organisation's preset twice
+(882 in the 2026-11-23 sweep).
+
+`renovatededup` (v0.197.0,
+[#501](https://github.com/go-fleettools/fleettools/pull/501)) cleans what
+`renovatedup` finds: **one pull request per repository** on branch
+`renovate-dedup-preset`, through the REST API with the token file, never writing to
+the default branch. The file is **never deleted** (`requireConfig` is `"required"`,
+so a repository with no config file would stop being updated): a STUB keeps its
+`$schema` or becomes `{}`, and in a MIXED file every other key, value, order and byte
+of formatting is kept. Skipped and reported: JSON5, archived repositories, forks, an
+open pull request, a repository with no workflow file (no CI could gate the merge;
+[#507](https://github.com/go-fleettools/fleettools/pull/507)), a file where another
+preset comes before the duplicate (Renovate applies `extends` in order and the later
+entry wins, so removing it would change precedence), and a default branch or file that
+moved since the scan. `--orgs` and `--max N` are **required with no default**: there
+is no all-organisations run and no unbounded one. `--dry-run` prints each planned
+diff. Exit 0 all done, 1 work left, 2 something unread or refused, and 2 outranks 1.
+First real batch, 2026-11-29 on go-composites: `boolean#50` and `string#31` merged;
+`is#3` was closed because that repository has no workflow, which led to #507.
 
 `orgfile` (v0.156.0,
 [#401](https://github.com/go-fleettools/fleettools/pull/401)) reads **one file from
