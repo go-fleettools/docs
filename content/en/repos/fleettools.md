@@ -429,7 +429,13 @@ Grouped by the question they answer:
   floor and an absence read off a stale disk looks exactly like a real one.
 - **Is it safe?** `vulnscan`, `vulngate` (the per-repository half), `gofloor` (which Go
   toolchain a repository can be built with, and whether CI would notice a vulnerable
-  one), `wfaudit`, `blobpurge`, `needread` (the `DT_NEEDED` entries of every ELF under a
+  one), `wfaudit` (v0.205.0: rule `go-install-version` reports `go install pkg@version`
+  in a `run:` step, as `go-run-version` does for `go run pkg@version` — both also look up the
+  deprecation of the module's *newest* release on sum.golang.org, which answers 404 for
+  about 30 minutes after every fleettools tag and turns a lane red with every test green;
+  `wfaudit --fix DIR [--commit]` rewrites one repository, moving each such tool into a
+  `tools/<name>` side module with a `tool` directive that the step reads with `-modfile`),
+  `blobpurge`, `needread` (the `DT_NEEDED` entries of every ELF under a
   tree, refusing to report unless a symbol it was told to expect is actually there),
   `symfind` (whether an ELF *exports* a dynamic symbol, rather than merely consuming it).
 - **Is it advertised, and is the page what it builds?** `docscan`, `docscheck` (which
