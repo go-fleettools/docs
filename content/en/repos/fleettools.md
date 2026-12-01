@@ -444,7 +444,7 @@ Grouped by the question they answer:
   with `path:`, `repository:` or a `ref:` other than the triggering commit, or an earlier
   `git checkout`/`git switch`/`git worktree`/`git reset --hard` (read word by word, so
   `git -c k=v checkout` is seen), a `sparse-checkout`, a checkout with `if:` or a `with:`
-  merge key — and, since v0.206.1 (tag to confirm), every step of a reusable workflow
+  merge key — and, since v0.207.2 (v0.207.0 is retracted because its module zip is invalid; do not use v0.207.0 or v0.207.1 for `wfaudit --fix`), every step of a reusable workflow
   (`on: workflow_call`), of a `container:` job, or whose shell is not bash (a Windows
   runner or matrix without a bash default, `pwsh`, `cmd`), because the rewritten command is
   bash-only and `github.*` is the caller's there. A rewrite that does not re-parse as YAML
