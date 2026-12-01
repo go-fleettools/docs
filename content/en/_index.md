@@ -23,7 +23,7 @@ line, the page says that too.
 | --- | --- | --- |
 | [fleettools]({{< relref "repos/fleettools.md" >}}) | v0.82.1 | 64 sweeps across about 1800 repositories: red branches, runners that stopped or run and fail, modules ahead of their tag, foreign judges, tests that never run, published pages that are not what the repository builds — plus reusable workflows a repository calls in nine lines, so the check runs where the change is made |
 | [landingkit]({{< relref "repos/landingkit.md" >}}) | v0.12.0 | the landings' shared design, and the commands that derive a brand, verify a landing and check its links |
-| [mutate]({{< relref "repos/mutate.md" >}}) | v0.20.0 | can this test fail? One mutation (`mutate`), or every refusal in a package (`mutsweep`) |
+| [mutate]({{< relref "repos/mutate.md" >}}) | v0.21.1 | can this test fail? One mutation (`mutate`), or every refusal in a package (`mutsweep`) |
 | [prwait]({{< relref "repos/prwait.md" >}}) | v0.5.0 | are a pull request's checks finished, without calling an empty list a pass |
 | [staletools]({{< relref "repos/staletools.md" >}}) | v0.3.0 | which installed Go tools are built with an older toolchain, and which of those parse Go source |
 | [modfloor]({{< relref "repos/modfloor.md" >}}) | v0.7.0 | the Go floor a module declares, against the floor a fix requires, split by whether a consumer can reach it, costed in pull requests and grouped by the floor each module declares, with a baseline so the check is a gate and not a permanent red — and one that cannot mistake a clone arriving for a regression — and which fleet modules are required at a pseudo-version |
