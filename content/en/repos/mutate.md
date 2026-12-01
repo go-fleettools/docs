@@ -187,6 +187,28 @@ reports `triage not run` and why.
 ⚠ **What it does not measure**: system calls are not counted, and the time is not
 compared; a guard that only avoids a syscall reads *no difference measured*.
 
+### `-hook` also refuses a push that deletes a refusal {#removed}
+
+The cheapest way past a survivor is to delete the guard, and a deleted guard leaves
+nothing to sweep. Since v0.21.0 `mutsweep -hook` compares the pushed tree with its base
+and refuses a push that **deletes a refusal** (an `if … return` site) the base has.
+
+- **Matching** is by function plus condition text, never by line. A refusal moved inside
+  the same function, or into a helper it calls (found by name, transitively), is not gone.
+  A condition edited in place is not a removal: the edited line is swept as a changed
+  refusal anyway. A new file has nothing to compare; generated and test files are skipped.
+- **The way through** is a trailer on a commit of the pushed range:
+  `Refusal-Removed: <file>:<func>: <reason>`. The reason is printed and stays in git
+  history. There is no skip variable, and `MUTSWEEP_SKIP` does not waive a removal.
+- **The refusal says**: removing a guard to quiet mutsweep is refused practice; write the
+  test that asserts both sides, add a seam, or restructure so the check has one home; an
+  "unkillable" survivor goes to an independent reviewer.
+
+⚠ **Limits**: conditions are compared as text, so deleting one guard and adding an
+unrelated one in the same function passes by count; callees are matched by name only; the
+comparison stays inside one directory; a git or source error is said (*not judged*), not
+refused.
+
 ### Nothing is written by truncation {#atomic}
 
 ⛔ **A restore on a signal is not enough, and it took a lost file to see it.** Measured
