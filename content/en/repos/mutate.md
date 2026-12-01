@@ -184,6 +184,12 @@ The `-hook` refusal says so: **removing the guarded code to quiet the gate is re
 practice.** No waiver or skip variable is added for it. A package with its own `TestMain`
 reports `triage not run` and why.
 
+**Build tags** (v0.21.1). Triage builds the test binary with the tags of the command it
+sweeps: `-tags` is read from the command after `--`, or given as `mutsweep -tags <list>`.
+When the package has no test under those tags, the report names the tags it tried. Before
+v0.21.1, triage also failed when `-dir` was a relative path (the go tool ignores a
+relative overlay key); the path is now made absolute first.
+
 ⚠ **What it does not measure**: system calls are not counted, and the time is not
 compared; a guard that only avoids a syscall reads *no difference measured*.
 
