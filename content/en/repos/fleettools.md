@@ -434,7 +434,18 @@ Grouped by the question they answer:
   deprecation of the module's *newest* release on sum.golang.org, which answers 404 for
   about 30 minutes after every fleettools tag and turns a lane red with every test green;
   `wfaudit --fix DIR [--commit]` rewrites one repository, moving each such tool into a
-  `tools/<name>` side module with a `tool` directive that the step reads with `-modfile`),
+  `tools/<name>` side module with a `tool` directive that the step reads with `go -C`.
+  Since v0.206.0 flags may come before or after the directory (`--fix DIR --commit`),
+  `--trailer "Key: value"` (repeatable, with `--commit`; no default identity) appends a
+  line such as `Co-Authored-By` to the commit message, and a tool pinned at `@latest` is
+  frozen at what it resolves to today and reported as `pinned <pkg>@latest → vX.Y.Z` on
+  stdout and in the commit body. `--fix` also **refuses** a step whose checked-out tree is
+  not provably at `${{ github.workspace }}` — no `actions/checkout` in the job, a checkout
+  with `path:`, `repository:` or a `ref:` other than the triggering commit, or an earlier
+  `git checkout`/`git switch` — printing `left alone: file:line <reason>` and leaving it
+  unchanged: a deploy job that switches to gh-pages would otherwise lose `tools/<name>`
+  (go-vcs/docs#20). Pull requests skip deploy jobs, so read the first run on the default
+  branch after merging, not only the pull request's),
   `blobpurge`, `needread` (the `DT_NEEDED` entries of every ELF under a
   tree, refusing to report unless a symbol it was told to expect is actually there),
   `symfind` (whether an ELF *exports* a dynamic symbol, rather than merely consuming it).
