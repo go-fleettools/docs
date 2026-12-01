@@ -442,8 +442,14 @@ Grouped by the question they answer:
   stdout and in the commit body. `--fix` also **refuses** a step whose checked-out tree is
   not provably at `${{ github.workspace }}` — no `actions/checkout` in the job, a checkout
   with `path:`, `repository:` or a `ref:` other than the triggering commit, or an earlier
-  `git checkout`/`git switch` — printing `left alone: file:line <reason>` and leaving it
-  unchanged: a deploy job that switches to gh-pages would otherwise lose `tools/<name>`
+  `git checkout`/`git switch`/`git worktree`/`git reset --hard` (read word by word, so
+  `git -c k=v checkout` is seen), a `sparse-checkout`, a checkout with `if:` or a `with:`
+  merge key — and, since v0.207.2 (v0.207.0 is retracted because its module zip is invalid; do not use v0.207.0 or v0.207.1 for `wfaudit --fix`), every step of a reusable workflow
+  (`on: workflow_call`), of a `container:` job, or whose shell is not bash (a Windows
+  runner or matrix without a bash default, `pwsh`, `cmd`), because the rewritten command is
+  bash-only and `github.*` is the caller's there. A rewrite that does not re-parse as YAML
+  is not written, and `--trailer` refuses a newline. Each refusal prints
+  `left alone: file:line <reason>` and leaves the step unchanged: a deploy job that switches to gh-pages would otherwise lose `tools/<name>`
   (go-vcs/docs#20). Pull requests skip deploy jobs, so read the first run on the default
   branch after merging, not only the pull request's),
   `blobpurge`, `needread` (the `DT_NEEDED` entries of every ELF under a
