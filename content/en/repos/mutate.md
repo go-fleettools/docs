@@ -210,10 +210,40 @@ and refuses a push that **deletes a refusal** (an `if … return` site) the base
   test that asserts both sides, add a seam, or restructure so the check has one home; an
   "unkillable" survivor goes to an independent reviewer.
 
+**Since v0.21.2** (the review of the first version found each of these):
+
+- **Build-constrained files are judged too.** Every non-test `.go` file of the package is
+  compared, including one a `//go:build` line leaves out of this build: a guard cannot be
+  deleted by hiding its file behind a tag. A file the build leaves out that does not parse
+  is skipped; a file the build includes that does not parse on the pushed side is refused,
+  and on the base side it is said (*not judged*) so that a push repairing it is not
+  deadlocked.
+- **Git errors are refused, not said.** When git cannot be read (the base cannot be named,
+  a commit cannot be resolved), what the push deletes is unknown, and *not judged* is not a
+  pass: the push is refused with `git said …`. The one way through is
+  `MUTSWEEP_SKIP=1 gitpush …`, which is shown to the user.
+- **The ledger is the repository's.** The refusals a sweep asked about are filed in a ledger
+  keyed by the repository's **git common directory**, not by a working directory or a
+  branch name, so a linked worktree and the main one share it. An entry counts for a push
+  only when its base is an ancestor of `HEAD` and either it was filed from the current
+  branch or its commit is an ancestor of `HEAD` (or no longer exists).
+- **Rebase survival.** A rebased or amended branch keeps its entries: the rewritten commit
+  is gone from the object database or no longer an ancestor, and the entry still counts for
+  the branch that filed it. A branch both rebased and renamed loses them; sweep again.
+- **A deleted ledger is refused.** Writing the ledger also writes a marker, `mutsweep-ledger`
+  in the git common directory, holding the hash of what was written. A ledger that is
+  missing while the marker exists, or that no longer matches it, is *unread*, and unread is
+  a refusal. Deleting the marker as well starts again: this guards against a mistake and a
+  shortcut, not against someone editing the repository's internals.
+- **Windows.** A ledger path under something that is not a directory is an error on every
+  platform. Windows reports such a path as *not found*, which is not the same as *absent*,
+  so the read checks the nearest existing ancestor is a directory before it calls the ledger
+  empty.
+
 ⚠ **Limits**: conditions are compared as text, so deleting one guard and adding an
 unrelated one in the same function passes by count; callees are matched by name only; the
-comparison stays inside one directory; a git or source error is said (*not judged*), not
-refused.
+comparison stays inside one directory; work moved to another branch by cherry-pick is not
+followed by the ledger; two sweeps of one repository at the same instant can lose an entry.
 
 ### Nothing is written by truncation {#atomic}
 
