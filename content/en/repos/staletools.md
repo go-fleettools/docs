@@ -97,8 +97,8 @@ or `GOPROXY` can change the database or the key. It exists for one case: a binar
 | `NOTGO` | not a Go binary (counted, not listed) |
 
 Exit `0` only when every Go binary is `VERIFIED` or `REBUILT-OK`; `1` for anything else;
-`2` for a directory that cannot be read. Only `VERIFIED` is cached, keyed by the SHA-256
-of the file content.
+`2` for a directory that cannot be read. Only `VERIFIED` and `REBUILT-OK` are cached,
+keyed by the SHA-256 of the file content; any other verdict is asked again every time.
 
 ## Private modules: a second trust anchor, by rebuild (v0.8.0) {#private}
 
@@ -121,13 +121,14 @@ private module is trusted. For a binary whose main module matches, staletools re
 that `vcs.revision` is the commit of a tag, `vcs.modified=false` and the build used
 `-trimpath`; it clones the repository, checks out that commit, and rebuilds with the
 recorded settings only, in a scrubbed environment (`GOENV=off`, `GOWORK=off`, its own module
-and build caches, every `GO*` and `CGO_*` variable of the caller dropped; only
-`GOTOOLCHAIN` as recorded). The result must be byte-identical (SHA-256). Dependencies are
+and build caches, every `GO*` and `CGO_*` variable of the caller dropped; `GOTOOLCHAIN` and
+the allowlisted environment keys below are set as recorded). The result must be byte-identical (SHA-256). Dependencies are
 still confirmed by the checksum database; a private dependency that is not in the config
 is `UNREBUILDABLE`. `REBUILT-OK` is cached by the binary's SHA-256.
 
-The caller's other variables, such as `CC` and `PATH`, are **not** filtered: a cgo rebuild
-uses the compiler the environment names, and `go` is found through `PATH`.
+The caller's other variables, such as `CC` and `PATH`, are **not** filtered: they reach the
+rebuild as the caller's environment has them, and `go` is found through `PATH`. A binary
+that recorded `CGO_*FLAGS` settings is `UNREBUILDABLE`, since those keys are refused.
 
 ### Install a private tool: `-install-private`
 
@@ -146,8 +147,9 @@ so only these are replayed; anything else (`-o`, external linking, `CGO_LDFLAGS`
 
 - `-ldflags`: only `-s`, `-w`, `-linkmode=internal` and `-X importpath.name=value`;
 - `-gcflags` and `-asmflags`: only `-N`, `-l` and `-B`;
-- no quotes or backslashes in any flag value;
-- `-buildmode` exe or pie, `-compiler` gc;
+- no quotes or backslashes in an `-ldflags`, `-gcflags` or `-asmflags` value;
+- `-buildmode` exe or pie, `-compiler` gc, and `-tags`, `-race`, `-msan`, `-asan` are
+  replayed as recorded;
 - environment keys `GOOS GOARCH GOAMD64 GOARM GOARM64 GO386 GOMIPS GOMIPS64 GOPPC64
   GORISCV64 GOWASM GOEXPERIMENT GOFIPS140 CGO_ENABLED`, the last only as `0` or `1`.
 
