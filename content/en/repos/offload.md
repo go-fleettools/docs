@@ -1,0 +1,75 @@
+---
+title: "offload"
+weight: 55
+---
+
+# offload {#offload}
+
+Runs Go tests, fuzzing, benchmarks and builds on a shared remote x86 host
+(`fractal`, a Ryzen 9 7950X), **pinned to idle cores**, so the workstation stays free.
+The run happens there and so does the build: nothing falls back to running locally.
+[Repository →](https://github.com/go-fleettools/offload)
+This page is written from the README at **v0.1.0**.
+
+```sh
+GOBIN=~/.local/bin go install github.com/go-fleettools/offload/cmd/offload@v0.1.0
+offload setup     # installs the matching agent and Go toolchain on the host
+offload status    # cores, load, what is running
+```
+
+## Use {#use}
+
+Flags of offload itself go before the Go arguments; everything after the first flag that
+is not offload's belongs to `go`.
+
+```sh
+offload test -count=1 ./...
+offload test --cores 8 --wait 10m -run TestX ./pkg
+offload fuzz -run '^$' -fuzz FuzzX -fuzztime 5m ./pkg   # failing inputs come back to testdata/fuzz
+offload bench --cores 1 -bench . -benchmem ./pkg         # one core, an idle physical core
+offload build -o ./out/prog ./cmd/prog                   # the linux/amd64 binary comes back
+offload exec ./x.test -test.v                            # run a prebuilt linux/amd64 binary there
+```
+
+To compile locally and only run the test binary remotely:
+
+```sh
+GOOS=linux GOARCH=amd64 go test -p 4 -exec "offload exec --wait 30m" ./...
+```
+
+Use `-p 4` or fewer with `-exec`: every test binary queues for its own cores.
+
+## How it chooses cores {#cores}
+
+The agent reads `/proc/stat` twice and `/proc/loadavg`, groups logical CPUs by physical
+core (a core is idle only when both of its hardware threads are), keeps 4 physical cores
+free, skips `--avoid` cores, takes a non-blocking file lock per core so concurrent runs
+never share one, and starts `go` under `taskset` on exactly those CPUs. When the host is
+over `--max-load` (default 28) or has no idle core, it queues for `--wait` (default 2m),
+then refuses.
+
+## Exit status {#exit}
+
+`go`'s own status, or: 64 usage, 71 host unreachable, 72 host over its load threshold or
+without idle cores, 73 all slots taken, 74 request refused, 75 protocol error, 76 output
+limit, 77 agent install failed.
+
+## Security model {#security}
+
+- The transport is `ssh` with `BatchMode`, no agent forwarding and no tty. The remote
+  command line is fixed and carries no user data; the request travels as length-prefixed
+  frames on stdin, so nothing is interpolated into a remote shell.
+- Only the files git lists are sent, hash-addressed; unsafe paths are refused, and entry
+  count, file size, total size and returned-result size are bounded. Every decoder is
+  fuzzed.
+- The forwarded environment is an allow-list: `PATH`, `HOME`, `GOFLAGS`, `GOPROXY`,
+  `GOSUMDB`, `GONOSUMDB`, `GOINSECURE`, `GOPRIVATE`, `GOTOOLCHAIN`, `LD_*`, `OFFLOAD_*` and
+  names that look like secrets are refused. The host runs with `GOTOOLCHAIN=local`, its
+  own module cache, and the checksum database on.
+- Each run lives in its own directory under `~/.cache/offload`, removed at the end.
+
+## Limits of v0.1.0 {#limits}
+
+No `go.work`, no `replace` to a path outside the repository, no symlinks, no
+`-coverprofile` or absolute local paths in arguments, no ssh connection multiplexing,
+linux/amd64 hosts only.
