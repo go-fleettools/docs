@@ -7,8 +7,8 @@ weight: 30
 
 **Prove that a test can fail.** Apply one exact source mutation, run the suite,
 restore whatever happens, and exit 0 only when the suite went **red**.
-[Repository →](https://github.com/go-fleettools/mutate) Latest tag: **v0.13.0**
-(`git ls-remote --tags`, 2026-11-22); this page is written from its README at
+[Repository →](https://github.com/go-fleettools/mutate) Latest tag: **v0.21.2**
+(`git ls-remote --tags`, 2026-12-03); this page is written from its README at
 **v0.13.0**, and the two are stated separately on purpose — *which tag is current*
 and *which tag this page describes* are different facts, and writing one where the
 other belongs is how a page comes to assert a version nobody checked it against.
