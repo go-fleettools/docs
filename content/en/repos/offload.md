@@ -62,7 +62,8 @@ limit, 77 agent install failed.
   frames on stdin, so nothing is interpolated into a remote shell.
 - Only the files git lists are sent, hash-addressed; unsafe paths are refused, and entry
   count, file size, total size and returned-result size are bounded. The frame, hello,
-  manifest, tar, path and `/proc` parsers each have a fuzz test.
+  manifest, tar and path decoders, the `/proc/stat` parser and the CPU-list parser each
+  have a fuzz test.
 - No environment variable is forwarded unless you name it with `--env NAME=VALUE` or
   `--pass NAME`. The rule is a deny-list. Exact names refused: `PATH`, `HOME`, `SHELL`,
   `USER`, `LOGNAME`, `TMPDIR`, `GOTMPDIR`, `PWD`, `GOROOT`, `GOPATH`, `GOCACHE`,
