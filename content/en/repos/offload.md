@@ -13,14 +13,15 @@ This page is written from the README at **v0.1.0**.
 
 ```sh
 GOBIN=~/.local/bin go install github.com/go-fleettools/offload/cmd/offload@v0.1.0
-offload setup     # installs the matching agent and Go toolchain on the host
+offload setup     # installs the matching agent on the host (needs ~/sdk/go<ver> there)
 offload status    # cores, load, what is running
 ```
 
 ## Use {#use}
 
-Flags of offload itself go before the Go arguments; everything after the first flag that
-is not offload's belongs to `go`.
+Flags of offload itself (`--cores`, `--wait`, `--avoid`, `--max-load`, `--env`, `--pass`,
+`-v`) go before the Go arguments; everything after the first flag that is not offload's
+belongs to `go`. `-v` is offload's own verbosity, not `go test -v`.
 
 ```sh
 offload test -count=1 ./...
@@ -62,10 +63,12 @@ limit, 77 agent install failed.
 - Only the files git lists are sent, hash-addressed; unsafe paths are refused, and entry
   count, file size, total size and returned-result size are bounded. Every decoder is
   fuzzed.
-- The forwarded environment is an allow-list: `PATH`, `HOME`, `GOFLAGS`, `GOPROXY`,
-  `GOSUMDB`, `GONOSUMDB`, `GOINSECURE`, `GOPRIVATE`, `GOTOOLCHAIN`, `LD_*`, `OFFLOAD_*` and
-  names that look like secrets are refused. The host runs with `GOTOOLCHAIN=local`, its
-  own module cache, and the checksum database on.
+- No environment variable is forwarded unless you name it with `--env NAME=VALUE` or
+  `--pass NAME`. The rule is a deny-list: `PATH`, `HOME`, `GOFLAGS`, `GOPROXY`,
+  `GOSUMDB`, `GONOSUMDB`, `GOINSECURE`, `GOPRIVATE`, `GOTOOLCHAIN`, `LD_*`, `DYLD_*`,
+  `OFFLOAD_*` and names that look like secrets (by name only, never by value) are
+  refused. The host runs with `GOTOOLCHAIN=local`, its own module cache, and the
+  checksum database on.
 - Each run lives in its own directory under `~/.cache/offload`, removed at the end.
 
 ## Limits of v0.1.0 {#limits}
