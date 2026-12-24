@@ -552,6 +552,31 @@ and refusing what the protected thing accepts is a defect of the same rank as
 missing one. `modfloor` v0.8.1 carries the narrow version of the same gate, because
 its security lane had the defect too.
 
+## Test runners for other targets: `tamagoexec`, `winexec` {#exec-runners}
+
+Two commands are `go test -exec` wrappers. They run a test binary built for a
+target the host cannot run directly, and give `go test` an exit status that means
+what it says.
+
+| | |
+| --- | --- |
+| `tamagoexec` | `GOOS=tamago` binaries, booted on `qemu-system-aarch64`. A bare-metal binary has no process status, so the verdict is the last line the guest prints. A `--- FAIL:` line is never undone by a later `PASS`. |
+| `winexec` (v0.251.0) | `GOOS=windows` binaries, run on a Windows host over SSH. It copies the binary and `./testdata` to a fresh random directory, runs the test, streams its output and removes the directory, also after a failure, a timeout or an interrupt — unless `go test` SIGKILLs the wrapper before the cleanup ends, and a process the test started from outside that directory survives it. It authenticates by key only and always checks the host key. Arguments travel as the bytes of an uploaded file, never as shell text. |
+
+⛔ **`winexec` returns the test's own exit status only when the remote process ran
+and recorded that status.** Every other outcome exits with a sysexits status (64 to
+78), never 0 or 1, and prints one line `winexec: no verdict: <reason>`.
+
+⛔ **`winexec` has not yet run against a real Windows host.** Its tests use an
+in-process SSH server that executes none of the PowerShell.
+
+⛔ **Do not drive a `mutsweep` through `winexec` yet.** A connection lost under
+`go test -exec` still reads as CAUGHT until `go-fleettools/mutate#110` ships in
+both `mutate` and `mutsweep`.
+
+The [README](https://github.com/go-fleettools/fleettools#readme) holds the full
+flag and exit-status tables.
+
 ## The reusable workflows {#reusable}
 
 Three checks here are **called by** the repository they guard, so they fail where
