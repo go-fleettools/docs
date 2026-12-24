@@ -2,7 +2,7 @@
 
 Documentation of [go-fleettools](https://github.com/go-fleettools), built with Hugo
 and the [tannevaled/hextra](https://github.com/tannevaled/hextra) fork (a submodule
-pinned at the release tag `v0.26.0`).
+pinned at the release tag `v0.27.0`).
 
 Published at <https://go-fleettools.github.io/docs/>: an overview and one page per
 repository of the organisation, each written from the repository's README at its
