@@ -561,7 +561,7 @@ what it says.
 | | |
 | --- | --- |
 | `tamagoexec` | `GOOS=tamago` binaries, booted on `qemu-system-aarch64`. A bare-metal binary has no process status, so the verdict is the last line the guest prints. A `--- FAIL:` line is never undone by a later `PASS`. |
-| `winexec` (v0.251.0) | `GOOS=windows` binaries, run on a Windows host over SSH. It copies the binary and `./testdata` to a fresh random directory, runs the test, streams its output and removes the directory, also after a failure, a timeout or an interrupt. It authenticates by key only and always checks the host key. Arguments travel as the bytes of an uploaded file, never as shell text. |
+| `winexec` (v0.251.0) | `GOOS=windows` binaries, run on a Windows host over SSH. It copies the binary and `./testdata` to a fresh random directory, runs the test, streams its output and removes the directory, also after a failure, a timeout or an interrupt — unless `go test` SIGKILLs the wrapper before the cleanup ends, and a process the test started from outside that directory survives it. It authenticates by key only and always checks the host key. Arguments travel as the bytes of an uploaded file, never as shell text. |
 
 ⛔ **`winexec` returns the test's own exit status only when the remote process ran
 and recorded that status.** Every other outcome exits with a sysexits status (64 to
