@@ -203,6 +203,13 @@ and refuses a push that **deletes a refusal** (an `if … return` site) the base
   the same function, or into a helper it calls (found by name, transitively), is not gone.
   A condition edited in place is not a removal: the edited line is swept as a changed
   refusal anyway. A new file has nothing to compare; generated and test files are skipped.
+- **A package-level declaration owns its guards.** A guard the refusal prints under
+  `(package level)` is answered only by a guard of *that same declaration*, as long as the
+  declaration is still declared anywhere in the package — in another file, or turned from
+  `var f = func…` into `func f…`. The same condition under another declaration's name
+  answers for nothing, exactly as between two functions. A declaration that has itself
+  vanished from the package, guard and all, is still `refusal removed`: the excuse a
+  vanished *function* earns is not reached at the package level.
 - **The way through** is a trailer on a commit of the pushed range:
   `Refusal-Removed: <file>:<func>: <reason>`. The reason is printed and stays in git
   history. There is no skip variable, and `MUTSWEEP_SKIP` does not waive a removal.
