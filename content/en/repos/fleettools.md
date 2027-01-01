@@ -645,10 +645,41 @@ changes. These steps therefore happen when the image is built:
 | Windows, `--specialized` | The GitHub Actions runner is unpacked in `C:\actions-runner`. | v0.271.0 |
 | Linux | The GitHub Actions runner is unpacked in `/home/runner/actions-runner`, and the system packages it needs are installed. | v0.273.0 |
 | Windows | The image asks for at most 2 CPU sockets, so that Windows can use every vCPU of a larger flavor. | v0.271.1 |
+| Windows, `image build windows kvm --specialized --virtio-iso …` | Windows is ready to start from a virtio disk with a virtio network card. With `--upload`, the image asks for both. | v0.276.0 |
 
 GARM's install script uses a runner directory that already exists instead of
 downloading the runner. Images built by an earlier version keep their old
 behavior until they are rebuilt.
+
+For the virtio image, installing the drivers is not enough: Windows starts only
+from a disk controller that it already knows as a boot device. The build
+therefore attaches a small virtio disk while Windows is installed, so that
+Windows registers the driver.
+
+It then tests the result: it starts a temporary copy of the finished disk with a
+virtio disk and network card only, and waits for cloudbase-init to start and for
+Windows to ask for a network address. The limit is 30 minutes, except with
+`--no-kvm`. If either is missing, the build fails, prints the last console lines
+and uploads nothing.
+
+`--upload` sets the properties below on the image. If you upload the `--out` file
+yourself, set all of them: Windows is installed for UEFI on a q35 machine, and may
+not start on another kind of VM.
+
+```text
+hw_disk_bus=virtio
+hw_vif_model=virtio
+hw_firmware_type=uefi
+hw_machine_type=q35
+hw_cdrom_bus=sata
+hw_cpu_max_sockets=2
+os_type=windows
+os_distro=windows
+osvm_windows_image=specialized
+```
+
+Other Windows builds keep the emulated SATA disk and Intel network card. The boot
+time saved by virtio has not been measured yet.
 
 ⛔ **Rebuild these images when a newer runner is released.** What happens to an
 outdated image depends on the runner's automatic updates:
