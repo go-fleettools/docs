@@ -59,8 +59,9 @@ the 102 stays dated 2026-11-20 rather than being replaced by a number counted by
 Eleven names were missing from the previous list and are added here: `actionpin`,
 `archrun`, `ctxgate`, `dashfix`, `declines`, `envcheck`, `ghadvisory`, `handlayout`,
 `orgfile`, `osvm` and `renovatedup`. Apart from `renovatedup`, `orgfile` and
-`orgedit` and `renovatededup` (added to the list since), which are described below, and `osvm`, of
-which only [`osvm snapshot`](#osvm-snapshot) is, they are named and not described.
+`orgedit` and `renovatededup` (added to the list since), which are described below, they are named
+and not described. One group of `osvm` commands is described too:
+[`osvm snapshot`](#osvm-snapshot).
 
 The one added since the 101 is `modelgate`
 ([#368](https://github.com/go-fleettools/fleettools/pull/368), 2026-11-20, by
@@ -586,24 +587,35 @@ them. Creating a snapshot stays `osvm volume snapshot`.
 
 | | |
 | --- | --- |
-| `osvm snapshot list [--json]` | Every snapshot of the project, read-only. |
-| `osvm snapshot show ID [--json]` | One snapshot, read-only. |
-| `osvm snapshot delete --id ID --name N [--confirm]` | Deletes the snapshot whose id and name both match. |
+| `osvm --cloud C snapshot list [--json]` | Every snapshot of the project, read-only. |
+| `osvm --cloud C snapshot show ID [--json]` | One snapshot, read-only. |
+| `osvm --cloud C snapshot delete --id ID --name N [--confirm]` | Deletes the snapshot whose id and name both match. |
+
+`--cloud` is required: `C` is an entry of `clouds.yaml`, and it decides which
+project the command reads or deletes from.
 
 ⛔ **`snapshot delete` deletes nothing without `--confirm`.** It prints the
-project and the snapshot it would delete, then stops. It refuses a snapshot that
-is neither `available` nor `error`, one that another project owns, and one whose
-name is empty or contains any of `*?[]`. When Cinder does not return the
-snapshot's project, the ownership check is skipped.
+project and the snapshot it would delete, then stops with exit status 0. Check
+both before adding `--confirm`. It refuses a snapshot that is neither `available`
+nor `error`, one that another project owns, and one whose name is empty or
+contains any of `*?[]`. When Cinder does not return the snapshot's project, the
+ownership check is skipped.
 
-With `--confirm` it waits until the snapshot is gone, and never touches the
-source volume. An error that starts with `the DELETE was accepted, but` means
-Cinder took the request and the end was not seen: run `osvm snapshot show` before
-trying again.
+With `--confirm` it waits up to 10 minutes for the snapshot to be gone, and never
+touches the source volume. An error that contains `the DELETE was accepted, but`
+means Cinder took the request and the snapshot was not seen to disappear: either
+Cinder reports `error_deleting`, or the wait ended first. Run
+`osvm --cloud C snapshot show ID` before trying again; `delete` refuses a
+snapshot in `error_deleting`.
 
-Exit 3 means the snapshot does not exist. For `list` and `show`, exit 4
-(`UNREAD:`) means the answer could not be read in full; an empty project prints
-`0 snapshots`.
+| Exit status | Meaning |
+| --- | --- |
+| 0 | Done. For `delete` without `--confirm`: the plan was printed and nothing was deleted. |
+| 1 | Any other error. For `delete`, this covers a refusal and `the DELETE was accepted, but`. |
+| 3 | `show` and `delete`: no such snapshot in the project of `--cloud`. A wrong `--cloud` gives the same status. |
+| 4 | `list` and `show` only (`UNREAD:`): the answer could not be read in full. This is not an empty project. |
+
+An empty project prints `0 snapshots`, or `"count": 0` with `--json`.
 
 ## The reusable workflows {#reusable}
 
