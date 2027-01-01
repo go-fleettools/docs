@@ -662,10 +662,24 @@ Windows to ask for a network address. The limit is 30 minutes, except with
 `--no-kvm`. If either is missing, the build fails, prints the last console lines
 and uploads nothing.
 
-`--upload` sets `hw_disk_bus=virtio` and `hw_vif_model=virtio` on the image. If
-you upload the `--out` file yourself, set both properties. Other Windows builds
-keep the emulated SATA disk and Intel network card. The boot time saved by virtio
-has not been measured yet.
+`--upload` sets the properties below on the image. If you upload the `--out` file
+yourself, set all of them: Windows is installed for UEFI on a q35 machine, and may
+not start on another kind of VM.
+
+```text
+hw_disk_bus=virtio
+hw_vif_model=virtio
+hw_firmware_type=uefi
+hw_machine_type=q35
+hw_cdrom_bus=sata
+hw_cpu_max_sockets=2
+os_type=windows
+os_distro=windows
+osvm_windows_image=specialized
+```
+
+Other Windows builds keep the emulated SATA disk and Intel network card. The boot
+time saved by virtio has not been measured yet.
 
 ⛔ **Rebuild these images when a newer runner is released.** What happens to an
 outdated image depends on the runner's automatic updates:
