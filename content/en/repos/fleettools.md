@@ -60,8 +60,9 @@ Eleven names were missing from the previous list and are added here: `actionpin`
 `archrun`, `ctxgate`, `dashfix`, `declines`, `envcheck`, `ghadvisory`, `handlayout`,
 `orgfile`, `osvm` and `renovatedup`. Apart from `renovatedup`, `orgfile` and
 `orgedit` and `renovatededup` (added to the list since), which are described below, they are named
-and not described. One group of `osvm` commands is described too:
-[`osvm snapshot`](#osvm-snapshot).
+and not described. Parts of `osvm` are described too:
+[`osvm snapshot`](#osvm-snapshot), [`osvm flavor`](#osvm-flavor) and
+[what the runner images contain](#osvm-runner-images).
 
 The one added since the 101 is `modelgate`
 ([#368](https://github.com/go-fleettools/fleettools/pull/368), 2026-11-20, by
@@ -614,7 +615,7 @@ snapshot in `error_deleting`.
 | 0 | Done. For `delete` without `--confirm`: the plan was printed and nothing was deleted. |
 | 1 | Any other error. For `delete`, this covers a refusal and `the DELETE was accepted, but`. |
 | 3 | `show` and `delete`: no such snapshot in the project of `--cloud`. Naming another project's entry gives the same status. |
-| 4 | `list` and `show` only (`UNREAD:`): the connection failed, `clouds.yaml` has no such entry, or the answer could not be read in full. This is not an empty project. `delete` gives 1 for the first two. |
+| 4 | `list` and `show` only (`UNREAD:`): the connection failed, `clouds.yaml` has no such entry, or the answer could not be read in full. This is not an empty project. `delete` gives 1 in these cases. |
 
 An empty project prints `0 snapshots`, or `"count": 0` with `--json`.
 
@@ -642,18 +643,26 @@ changes. These steps therefore happen when the image is built:
 | Image | Done at build time | Since |
 | --- | --- | --- |
 | Windows, `--specialized` | The GitHub Actions runner is unpacked in `C:\actions-runner`. | v0.271.0 |
-| Linux | The GitHub Actions runner and its dependencies are in `/home/runner/actions-runner`. | v0.273.0 |
+| Linux | The GitHub Actions runner is unpacked in `/home/runner/actions-runner`, and the system packages it needs are installed. | v0.273.0 |
 | Windows | The image asks for at most 2 CPU sockets, so that Windows can use every vCPU of a larger flavor. | v0.271.1 |
 
 GARM's install script uses a runner directory that already exists instead of
 downloading the runner. Images built by an earlier version keep their old
 behavior until they are rebuilt.
 
-⛔ **Rebuild these images at least every 63 days.** GitHub
-[stops assigning jobs](https://docs.github.com/en/actions/reference/runners/self-hosted-runners)
-to a runner that is not updated within 63 days of a newer release, and at once
-after a critical security update. Rebuilding helps only with an `osvm` release
-that pins a newer runner.
+⛔ **Rebuild these images when a newer runner is released.** What happens to an
+outdated image depends on the runner's automatic updates:
+
+- **Updates disabled** (`disable_updates` in the GARM pool): GitHub
+  [stops assigning jobs](https://docs.github.com/en/actions/reference/runners/self-hosted-runners)
+  to a runner that is not updated within 63 days of a newer release, and at once
+  after a critical security update. The 63 days start at that release, not at the
+  image build, so an image built with an already outdated runner has less time.
+- **Updates enabled**: the runner updates itself on every boot, which costs the
+  time that the image was meant to save.
+
+Each `osvm` release pins one runner version, so rebuild with a release that pins
+the newer one.
 
 The time saved at boot has not been measured yet.
 
