@@ -59,8 +59,8 @@ the 102 stays dated 2026-11-20 rather than being replaced by a number counted by
 Eleven names were missing from the previous list and are added here: `actionpin`,
 `archrun`, `ctxgate`, `dashfix`, `declines`, `envcheck`, `ghadvisory`, `handlayout`,
 `orgfile`, `osvm` and `renovatedup`. Apart from `renovatedup`, `orgfile` and
-`orgedit` and `renovatededup` (added to the list since), which are described below, they are named and
-not described.
+`orgedit` and `renovatededup` (added to the list since), which are described below, and `osvm`, of
+which only [`osvm snapshot`](#osvm-snapshot) is, they are named and not described.
 
 The one added since the 101 is `modelgate`
 ([#368](https://github.com/go-fleettools/fleettools/pull/368), 2026-11-20, by
@@ -576,6 +576,34 @@ both `mutate` and `mutsweep`.
 
 The [README](https://github.com/go-fleettools/fleettools#readme) holds the full
 flag and exit-status tables.
+
+## `osvm snapshot`: list, show and delete Cinder snapshots {#osvm-snapshot}
+
+`osvm` manages OpenStack servers, images, volumes and security groups. Since
+v0.269.0 it also lists, shows and deletes volume snapshots. `osvm volume delete`
+refuses a volume that still has snapshots, and these commands find and remove
+them. Creating a snapshot stays `osvm volume snapshot`.
+
+| | |
+| --- | --- |
+| `osvm snapshot list [--json]` | Every snapshot of the project, read-only. |
+| `osvm snapshot show ID [--json]` | One snapshot, read-only. |
+| `osvm snapshot delete --id ID --name N [--confirm]` | Deletes the snapshot whose id and name both match. |
+
+⛔ **`snapshot delete` deletes nothing without `--confirm`.** It prints the
+project and the snapshot it would delete, then stops. It refuses a snapshot that
+is neither `available` nor `error`, one that another project owns, and one whose
+name is empty or contains any of `*?[]`. When Cinder does not return the
+snapshot's project, the ownership check is skipped.
+
+With `--confirm` it waits until the snapshot is gone, and never touches the
+source volume. An error that starts with `the DELETE was accepted, but` means
+Cinder took the request and the end was not seen: run `osvm snapshot show` before
+trying again.
+
+Exit 3 means the snapshot does not exist. For `list` and `show`, exit 4
+(`UNREAD:`) means the answer could not be read in full; an empty project prints
+`0 snapshots`.
 
 ## The reusable workflows {#reusable}
 
