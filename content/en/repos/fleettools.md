@@ -653,13 +653,19 @@ behavior until they are rebuilt.
 ⛔ **Rebuild these images when a newer runner is released.** What happens to an
 outdated image depends on the runner's automatic updates:
 
-- **Updates disabled** (`disable_updates` in the GARM pool): GitHub
+- **Runner updates disabled** (the runner's `--disableupdate` option, or
+  the matching setting of a runner scale set): GitHub
   [stops assigning jobs](https://docs.github.com/en/actions/reference/runners/self-hosted-runners)
   to a runner that is not updated within 63 days of a newer release, and at once
   after a critical security update. The 63 days start at that release, not at the
   image build, so an image built with an already outdated runner has less time.
-- **Updates enabled**: the runner updates itself on every boot, which costs the
-  time that the image was meant to save.
+- **Runner updates enabled** (the default): every new machine starts again from
+  the old runner and may have to update it, which costs the time that the image
+  was meant to save.
+
+`disable_updates` in a GARM pool's extra specs is a different setting: it skips
+the operating system's package upgrade at first boot and does not change how the
+runner updates itself.
 
 Each `osvm` release pins one runner version, so rebuild with a release that pins
 the newer one.
