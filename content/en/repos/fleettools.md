@@ -60,8 +60,9 @@ Eleven names were missing from the previous list and are added here: `actionpin`
 `archrun`, `ctxgate`, `dashfix`, `declines`, `envcheck`, `ghadvisory`, `handlayout`,
 `orgfile`, `osvm` and `renovatedup`. Apart from `renovatedup`, `orgfile` and
 `orgedit` and `renovatededup` (added to the list since), which are described below, they are named
-and not described. One group of `osvm` commands is described too:
-[`osvm snapshot`](#osvm-snapshot).
+and not described. Parts of `osvm` are described too:
+[`osvm snapshot`](#osvm-snapshot), [`osvm flavor`](#osvm-flavor) and
+[what the runner images contain](#osvm-runner-images).
 
 The one added since the 101 is `modelgate`
 ([#368](https://github.com/go-fleettools/fleettools/pull/368), 2026-11-20, by
@@ -603,8 +604,9 @@ ownership check is skipped.
 
 With `--confirm` it waits up to 10 minutes for the snapshot to be gone, and never
 touches the source volume. An error that contains `the DELETE was accepted, but`
-means Cinder took the request and the snapshot was not seen to disappear: either
-Cinder reports `error_deleting`, or the wait ended first. Run
+means Cinder took the request and the snapshot was not seen to disappear: Cinder
+reports `error_deleting`, the wait ended first, or its state could not be read
+while waiting. Run
 `osvm --cloud C snapshot show ID` before trying again; `delete` refuses a
 snapshot in `error_deleting`.
 
@@ -612,10 +614,63 @@ snapshot in `error_deleting`.
 | --- | --- |
 | 0 | Done. For `delete` without `--confirm`: the plan was printed and nothing was deleted. |
 | 1 | Any other error. For `delete`, this covers a refusal and `the DELETE was accepted, but`. |
-| 3 | `show` and `delete`: no such snapshot in the project of `--cloud`. A wrong `--cloud` gives the same status. |
-| 4 | `list` and `show` only (`UNREAD:`): the answer could not be read in full. This is not an empty project. |
+| 3 | `show` and `delete`: no such snapshot in the project of `--cloud`. Naming another project's entry gives the same status. |
+| 4 | `list` and `show` only (`UNREAD:`): the connection failed, `clouds.yaml` has no such entry, or the answer could not be read in full. This is not an empty project. `delete` gives 1 in these cases. |
 
 An empty project prints `0 snapshots`, or `"count": 0` with `--json`.
+
+## `osvm flavor`: list and show Nova flavors {#osvm-flavor}
+
+Since v0.272.0, `osvm` also reads the flavors, the machine sizes a project can
+use. Both commands are read-only.
+
+| | |
+| --- | --- |
+| `osvm --cloud C flavor list [--json]` | Every flavor the project can use: id, vCPUs, RAM, disk, name. |
+| `osvm --cloud C flavor show ID [--json]` | One flavor and its extra specs. `ID` is an id printed by `list`. |
+
+A flavor's extra specs can limit the CPU sockets, cores or threads a server gets,
+so read them before setting an `hw_cpu_*` property on an image. `0 extra specs`
+means that the cloud answered and the flavor has none. If the specs cannot be
+read, nothing is printed and the exit status is 4. A flavor that does not exist
+gives 3.
+
+## `osvm image build`: what the runner images already contain {#osvm-runner-images}
+
+A runner machine should not spend its first minutes installing what never
+changes. These steps therefore happen when the image is built:
+
+| Image | Done at build time | Since |
+| --- | --- | --- |
+| Windows, `--specialized` | The GitHub Actions runner is unpacked in `C:\actions-runner`. | v0.271.0 |
+| Linux | The GitHub Actions runner is unpacked in `/home/runner/actions-runner`, and the system packages it needs are installed. | v0.273.0 |
+| Windows | The image asks for at most 2 CPU sockets, so that Windows can use every vCPU of a larger flavor. | v0.271.1 |
+
+GARM's install script uses a runner directory that already exists instead of
+downloading the runner. Images built by an earlier version keep their old
+behavior until they are rebuilt.
+
+⛔ **Rebuild these images when a newer runner is released.** What happens to an
+outdated image depends on the runner's automatic updates:
+
+- **Runner updates disabled** (the runner's `--disableupdate` option, or
+  the matching setting of a runner scale set): GitHub
+  [stops assigning jobs](https://docs.github.com/en/actions/reference/runners/self-hosted-runners)
+  to a runner that is not updated within 63 days of a newer release, and at once
+  after a critical security update. The 63 days start at that release, not at the
+  image build, so an image built with an already outdated runner has less time.
+- **Runner updates enabled** (the default): every new machine starts again from
+  the old runner and may have to update it, which costs the time that the image
+  was meant to save.
+
+`disable_updates` in a GARM pool's extra specs is a different setting: it skips
+the operating system's package upgrade at first boot and does not change how the
+runner updates itself.
+
+Each `osvm` release pins one runner version, so rebuild with a release that pins
+the newer one.
+
+The time saved at boot has not been measured yet.
 
 ## The reusable workflows {#reusable}
 
